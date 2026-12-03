@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couch Listing Studio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Couch Lister">
+<meta name="theme-color" content="#26326b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2326326b'/%3E%3Crect x='18' y='38' width='64' height='30' rx='8' fill='%23e8ad2a'/%3E%3Crect x='12' y='48' width='14' height='26' rx='5' fill='%23fff'/%3E%3Crect x='74' y='48' width='14' height='26' rx='5' fill='%23fff'/%3E%3Crect x='24' y='58' width='52' height='16' rx='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2326326b'/%3E%3Crect x='18' y='38' width='64' height='30' rx='8' fill='%23e8ad2a'/%3E%3Crect x='12' y='48' width='14' height='26' rx='5' fill='%23fff'/%3E%3Crect x='74' y='48' width='14' height='26' rx='5' fill='%23fff'/%3E%3Crect x='24' y='58' width='52' height='16' rx='4' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--panel:light-dark(#f4f5fa,#181c2c);--ink:light-dark(#151826,#eef0f8);
+--mute:light-dark(#5b6075,#a3a8bd);--line:light-dark(#dcdfea,#2b3047);--ind:light-dark(#26326b,#8d9bf0);--hl:light-dark(#fbe3a6,#5a4612);--ok:light-dark(#1d6b45,#6fd3a0);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 16px 60px}
+h1{margin:0 0 18px;font-size:32px;line-height:1.1;color:var(--ind)}
+h2{font-size:19px;margin:0 0 12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=text],input[type=password]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:48px;padding:10px 20px;cursor:pointer;background:var(--ind);color:var(--bg);width:100%}
+button:disabled{opacity:.5;cursor:wait}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.slot{position:relative;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mute);font-size:14px;overflow:hidden;background:var(--bg);text-align:center}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.res{display:grid;gap:14px;margin-top:14px}
+.res figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.res img{width:100%;border-radius:8px;display:block}
+.res a,.res .save{display:inline-block;margin:8px 12px 0 0;font-weight:700;color:var(--ind);background:none;width:auto;min-height:44px;padding:8px 0}
+.ghost{background:transparent;color:var(--ind);border:1px solid var(--ind);margin-top:4px}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.msg{font-weight:600;font-size:14px;min-height:22px;margin-top:8px}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+details{margin-top:10px;font-size:14px}
+textarea{width:100%;min-height:130px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+@media(max-width:480px){.row,.slots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Couch listing studio</h1>
+<button type="button" class="ghost" id="newc" style="margin-bottom:18px">Start a new couch</button>
+
+<section>
+  <h2>1. Photos</h2>
+  <div class="slots">
+    <div class="slot"><span>Angle 1<br>tap to add</span><input type="file" accept="image/*" data-i="0" aria-label="Photo angle 1"></div>
+    <div class="slot"><span>Angle 2<br>tap to add</span><input type="file" accept="image/*" data-i="1" aria-label="Photo angle 2"></div>
+  </div>
+  <button type="button" id="go">Touch up both photos</button>
+  <div class="msg" id="pmsg" aria-live="polite"></div>
+  <div class="res" id="res"></div>
+  <details><summary>Edit the instructions</summary>
+    <textarea id="prompt"></textarea>
+    <p class="hint">Saved automatically in this browser.</p>
+  </details>
+</section>
+
+<section>
+  <h2>2. Caption</h2>
+  <div class="row">
+    <div><label for="w">Inches across the back</label><input id="w" type="text" inputmode="decimal" placeholder="84"></div>
+    <div><label for="d">Inches to the front</label><input id="d" type="text" inputmode="decimal" placeholder="36"></div>
+  </div>
+  <div class="row">
+    <div><label for="s">Measured on the…</label><input id="s" type="text" value="side"></div>
+    <div><label for="c">Color</label><input id="c" type="text" placeholder="grey"></div>
+  </div>
+  <div class="out" id="out"></div>
+  <button type="button" id="cp" style="margin-top:12px">Copy caption</button>
+  <div class="msg" id="cmsg" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>OpenAI key</h2>
+  <label for="key">Paste your key once (starts with sk-)</label>
+  <input id="key" type="password" autocomplete="off" placeholder="sk-...">
+  <p class="hint">Stays in this browser only. Get one at platform.openai.com → API keys. Don't send this file to anyone after you've saved your key in it.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEFAULT_PROMPT="Make this couch look a little bit better, but not noticeably better. Fluff up the cushions a little bit. It must not look like a completely different couch in any way whatsoever: keep its exact shape, size, proportions, arms, legs, fabric, color, texture and camera angle. Put a neutral rug under the couch with realistic shadows and perspective. If the concrete floor is dirty or ranges in color, make it all one even color and clean. Keep everything else and the lighting the same. The result must look like a real, unedited photo.";
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const files=[null,null];
+
+// ---- caption
+const ids=['w','d','s','c'];
+const esc=t=>t.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const val=id=>$(id).value.trim();
+const text=f=>`Used Couch for sale! Free local drop-off delivery! (Curbside/Driveway) Indoor delivery available for an additional $50! Stairs or difficult access may cost extra! Couch is ${f('w')} inches across the back and ${f('d')} inches on the ${f('s')} to the front. Couch is ${f('c')} color. Feel free to message with any questions!`;
+function build(){$('out').innerHTML=text(id=>`<mark>${val(id)?esc(val(id)):'__'}</mark>`);store.set('cap',JSON.stringify(ids.map(val)))}
+try{const s=JSON.parse(store.get('cap')||'null');if(s)ids.forEach((id,i)=>{if(s[i])$(id).value=s[i]})}catch(e){}
+ids.forEach(id=>$(id).addEventListener('input',build));build();
+$('cp').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(text(id=>val(id)||'__'));$('cmsg').textContent='Copied!'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cmsg').textContent='Selected. Press Ctrl/Cmd+C.'}
+  setTimeout(()=>$('cmsg').textContent='',3000);
+});
+
+// ---- key + prompt
+$('key').value=store.get('oaikey')||'';
+$('key').addEventListener('input',()=>store.set('oaikey',$('key').value.trim()));
+$('prompt').value=store.get('prompt')||DEFAULT_PROMPT;
+$('prompt').addEventListener('input',()=>store.set('prompt',$('prompt').value));
+
+// ---- photos
+document.querySelectorAll('.slot input').forEach(inp=>inp.addEventListener('change',()=>{
+  const f=inp.files&&inp.files[0];if(!f)return;files[+inp.dataset.i]=f;const slot=inp.parentElement;
+  let img=slot.querySelector('img');if(!img){img=document.createElement('img');img.alt='Original photo';slot.insertBefore(img,inp)}
+  img.src=URL.createObjectURL(f);const sp=slot.querySelector('span');if(sp)sp.remove();
+}));
+
+async function edit(file,key,prompt){
+  const fd=new FormData();
+  fd.append('model','gpt-image-2');fd.append('image[]',file);fd.append('prompt',prompt);fd.append('quality','high');
+  const r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error&&j.error.message||('Error '+r.status));
+  const b=atob(j.data[0].b64_json),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u],{type:'image/png'}));
+}
+
+$('newc').addEventListener('click',()=>{
+  files[0]=files[1]=null;document.querySelectorAll('.slot').forEach((sl,i)=>{const im=sl.querySelector('img');if(im)im.remove();const inp=sl.querySelector('input');inp.value='';
+    if(!sl.querySelector('span')){const sp=document.createElement('span');sp.innerHTML=`Angle ${i+1}<br>tap to add`;sl.insertBefore(sp,inp)}});
+  $('res').innerHTML='';$('pmsg').textContent='';['w','d','c'].forEach(id=>$(id).value='');$('s').value='side';build();scrollTo(0,0);
+});
+$('go').addEventListener('click',async()=>{
+  const key=$('key').value.trim(),prompt=$('prompt').value.trim()||DEFAULT_PROMPT;
+  const list=files.map((f,i)=>[f,i]).filter(x=>x[0]);
+  if(!key){$('pmsg').textContent='Paste your OpenAI key at the bottom first.';return}
+  if(!list.length){$('pmsg').textContent='Add at least one photo.';return}
+  $('go').disabled=true;$('res').innerHTML='';
+  $('pmsg').textContent=`Working on ${list.length} photo${list.length>1?'s':''}… this can take a minute or two.`;
+  let done=0,fail=0;
+  await Promise.all(list.map(async([f,i])=>{
+    const fig=document.createElement('figure');fig.textContent=`Angle ${i+1}: working…`;fig.style.order=i;$('res').appendChild(fig);
+    try{
+      const url=await edit(f,key,prompt);
+      fig.innerHTML='';const img=document.createElement('img');img.src=url;img.alt=`Touched-up angle ${i+1}`;
+      const a=document.createElement('a');a.href=url;a.download=`couch-angle-${i+1}.png`;a.textContent=`Download angle ${i+1}`;
+      const blob=await (await fetch(url)).blob();const file=new File([blob],`couch-angle-${i+1}.png`,{type:'image/png'});
+      fig.append(img);
+      if(navigator.canShare&&navigator.canShare({files:[file]})){const sv=document.createElement('button');sv.type='button';sv.className='save';sv.textContent='Save to phone';
+        sv.addEventListener('click',()=>navigator.share({files:[file]}).catch(()=>{}));fig.append(sv)}
+      fig.append(a);done++;
+    }catch(e){fig.textContent=`Angle ${i+1} failed: ${e.message}`;fig.style.color='var(--bad)';fail++}
+  }));
+  $('pmsg').textContent=fail?`${done} done, ${fail} failed.`:'Done! Check the couch looks the same, then download.';
+  $('go').disabled=false;
+});
+}
+</script>
+</body>
+</html>
